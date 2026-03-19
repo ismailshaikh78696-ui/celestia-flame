@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Celestia Flame — Mediterranean Fine Dining · Monaco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --gold: #c9a46c;
+    --gold-light: #e2c491;
+    --orange: #e07a3f;
+    --ivory: #f6f2ea;
+    --ivory-dim: rgba(246,242,234,0.6);
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(201,164,108,0.2);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ivory);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    position: fixed; width: 10px; height: 10px;
+    background: var(--gold); border-radius: 50%;
+    pointer-events: none; z-index: 10000;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease;
+  }
+  .cursor-ring {
+    position: fixed; width: 36px; height: 36px;
+    border: 1px solid rgba(201,164,108,0.5); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+  }
+  body:has(a:hover) .cursor-ring,
+  body:has(button:hover) .cursor-ring {
+    width: 56px; height: 56px;
+    border-color: var(--gold);
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 24px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.5s ease, padding 0.5s ease;
+  }
+  nav.scrolled {
+    background: rgba(14,14,14,0.92);
+    backdrop-filter: blur(20px);
+    padding: 16px 60px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 400; letter-spacing: 0.08em;
+    color: var(--gold); text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--ivory-dim); text-decoration: none;
+    transition: color 0.3s ease; position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px; background: var(--gold);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--ivory); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-reserve {
+    padding: 10px 28px; border: 1px solid var(--gold);
+    color: var(--gold); font-size: 0.72rem; letter-spacing: 0.18em;
+    text-transform: uppercase; background: transparent;
+    cursor: none; transition: all 0.3s ease; text-decoration: none;
+  }
+  .nav-reserve:hover { background: var(--gold); color: var(--bg); }
+
+  /* ─── HERO ─── */
+  #hero {
+    position: relative; height: 100vh; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #hero-canvas {
+    position: absolute; inset: 0; z-index: 1;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse at 30% 60%, rgba(224,122,63,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 30%, rgba(201,164,108,0.06) 0%, transparent 50%),
+                var(--bg);
+  }
+  .hero-content {
+    position: relative; z-index: 2; text-align: center;
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-size: 0.68rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 24px;
+    opacity: 0; animation: fadeUp 1s ease 0.3s forwards;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 9vw, 9rem);
+    font-weight: 300; line-height: 0.92; letter-spacing: -0.01em;
+    color: var(--ivory);
+    opacity: 0; animation: fadeUp 1.2s ease 0.6s forwards;
+  }
+  .hero-title em { font-style: italic; color: var(--gold); }
+  .hero-tagline {
+    font-size: clamp(0.85rem, 1.5vw, 1rem);
+    font-weight: 200; letter-spacing: 0.12em;
+    color: var(--ivory-dim); margin-top: 24px;
+    opacity: 0; animation: fadeUp 1s ease 1s forwards;
+  }
+  .hero-actions {
+    display: flex; gap: 20px; justify-content: center; margin-top: 52px;
+    opacity: 0; animation: fadeUp 1s ease 1.3s forwards;
+    pointer-events: all;
+  }
+  .btn-primary {
+    padding: 16px 44px; background: var(--gold);
+    color: var(--bg); font-size: 0.72rem; letter-spacing: 0.2em;
+    text-transform: uppercase; border: none; cursor: none;
+    transition: all 0.3s ease; text-decoration: none; display: inline-block;
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--orange); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s ease; z-index: -1;
+  }
+  .btn-primary:hover::before { transform: scaleX(1); }
+  .btn-primary:hover { color: var(--ivory); }
+  .btn-outline {
+    padding: 16px 44px; background: transparent;
+    border: 1px solid rgba(246,242,234,0.3);
+    color: var(--ivory); font-size: 0.72rem; letter-spacing: 0.2em;
+    text-transform: uppercase; cursor: none;
+    transition: all 0.3s ease; text-decoration: none; display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero-scroll {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 12px;
+    opacity: 0; animation: fadeIn 1s ease 2s forwards;
+  }
+  .hero-scroll span {
+    font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--ivory-dim);
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  /* ─── SECTIONS COMMON ─── */
+  section { padding: 120px 60px; }
+  .section-label {
+    font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .section-label::before {
+    content: ''; display: inline-block; width: 40px; height: 1px; background: var(--gold);
+  }
+  h2.section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.8rem, 5vw, 5rem);
+    font-weight: 300; line-height: 1.05;
+    color: var(--ivory);
+  }
+  h2.section-title em { font-style: italic; color: var(--gold); }
+
+  /* Reveal animation */
+  .reveal {
+    opacity: 0; transform: translateY(50px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.15s; }
+  .reveal-delay-2 { transition-delay: 0.3s; }
+  .reveal-delay-3 { transition-delay: 0.45s; }
+  .reveal-delay-4 { transition-delay: 0.6s; }
+
+  /* ─── ABOUT ─── */
+  #about {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    max-width: 1300px; margin: 0 auto;
+  }
+  .about-visual { position: relative; }
+  .about-img-main {
+    width: 100%; aspect-ratio: 3/4; object-fit: cover;
+    filter: brightness(0.85) contrast(1.05);
+  }
+  .about-img-accent {
+    position: absolute; width: 55%; aspect-ratio: 1;
+    bottom: -40px; right: -40px; object-fit: cover;
+    border: 4px solid var(--bg);
+    filter: brightness(0.85);
+  }
+  .about-stat-badge {
+    position: absolute; top: 40px; left: -30px;
+    background: var(--gold); color: var(--bg);
+    padding: 20px 24px; text-align: center;
+  }
+  .about-stat-badge .num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem; font-weight: 400; line-height: 1; display: block;
+  }
+  .about-stat-badge .lbl {
+    font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase;
+    display: block; margin-top: 4px;
+  }
+  .about-text { padding-left: 20px; }
+  .about-text p {
+    font-size: 1rem; line-height: 1.85; color: var(--ivory-dim);
+    margin-bottom: 20px;
+  }
+  .about-divider {
+    width: 60px; height: 1px; background: var(--gold); margin: 32px 0;
+  }
+  .about-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
+  .fact-item { border-left: 1px solid var(--glass-border); padding-left: 20px; }
+  .fact-item .fact-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem; font-weight: 300; color: var(--gold);
+  }
+  .fact-item .fact-label {
+    font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--ivory-dim); margin-top: 4px;
+  }
+
+  /* ─── DISHES ─── */
+  #dishes { background: #0a0a0a; }
+  .dishes-header { max-width: 1300px; margin: 0 auto 60px; }
+  .dishes-grid {
+    max-width: 1300px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  }
+  .dish-card {
+    position: relative; overflow: hidden; aspect-ratio: 4/5; cursor: none;
+    background: #111;
+  }
+  .dish-card img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                filter 0.5s ease;
+    filter: brightness(0.7) saturate(0.9);
+  }
+  .dish-card:hover img {
+    transform: scale(1.08);
+    filter: brightness(0.5) saturate(1.1);
+  }
+  .dish-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(14,14,14,0.95) 0%, transparent 50%);
+  }
+  .dish-card:hover .dish-overlay {
+    background: linear-gradient(to top, rgba(14,14,14,0.97) 0%, rgba(14,14,14,0.4) 100%);
+  }
+  .dish-info {
+    position: absolute; bottom: 0; left: 0; right: 0; padding: 32px;
+    transform: translateY(20px); transition: transform 0.4s ease;
+  }
+  .dish-card:hover .dish-info { transform: translateY(0); }
+  .dish-category {
+    font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 8px;
+  }
+  .dish-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.7rem; font-weight: 400; color: var(--ivory); line-height: 1.15;
+  }
+  .dish-desc {
+    font-size: 0.8rem; color: var(--ivory-dim); margin-top: 10px;
+    line-height: 1.7; opacity: 0;
+    transition: opacity 0.4s ease 0.1s;
+  }
+  .dish-card:hover .dish-desc { opacity: 1; }
+  .dish-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem; color: var(--gold); margin-top: 14px;
+    opacity: 0; transition: opacity 0.4s ease 0.15s;
+  }
+  .dish-card:hover .dish-price { opacity: 1; }
+  .dish-glow {
+    position: absolute; inset: 0; opacity: 0;
+    box-shadow: inset 0 0 60px rgba(201,164,108,0.12);
+    transition: opacity 0.4s ease;
+  }
+  .dish-card:hover .dish-glow { opacity: 1; }
+
+  /* ─── GALLERY ─── */
+  #gallery { padding: 120px 60px; }
+  .gallery-header { max-width: 1300px; margin: 0 auto 60px; }
+  .gallery-grid {
+    max-width: 1300px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: auto;
+    gap: 3px;
+  }
+  .gallery-item {
+    overflow: hidden; position: relative; cursor: none;
+    background: #111;
+  }
+  .gallery-item img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.6s ease, filter 0.4s ease;
+    filter: brightness(0.75);
+  }
+  .gallery-item:hover img { transform: scale(1.06); filter: brightness(0.95); }
+  .gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 2; aspect-ratio: 1; }
+  .gallery-item:nth-child(2) { aspect-ratio: 1; }
+  .gallery-item:nth-child(3) { aspect-ratio: 1; }
+  .gallery-item:nth-child(4) { grid-column: span 2; aspect-ratio: 2; }
+  .gallery-item:nth-child(5) { aspect-ratio: 1; }
+  .gallery-item:nth-child(6) { aspect-ratio: 1; }
+  .gallery-caption {
+    position: absolute; inset: 0;
+    background: rgba(14,14,14,0);
+    transition: background 0.4s ease;
+    display: flex; align-items: flex-end; padding: 24px;
+  }
+  .gallery-caption span {
+    font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: transparent; transition: color 0.3s ease;
+  }
+  .gallery-item:hover .gallery-caption { background: rgba(14,14,14,0.4); }
+  .gallery-item:hover .gallery-caption span { color: var(--ivory); }
+
+  /* ─── REVIEWS ─── */
+  #reviews {
+    background: linear-gradient(135deg, #0a0a0a 0%, #111008 100%);
+    overflow: hidden;
+  }
+  .reviews-inner { max-width: 1300px; margin: 0 auto; }
+  .reviews-header { margin-bottom: 70px; }
+  .testimonial-track {
+    display: flex; gap: 30px;
+    transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .testimonial-card {
+    flex: 0 0 calc(33.33% - 20px);
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    padding: 44px 40px;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.3s ease, transform 0.3s ease;
+  }
+  .testimonial-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+  .stars { color: var(--gold); font-size: 0.85rem; letter-spacing: 4px; margin-bottom: 24px; }
+  .testimonial-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem; font-style: italic; font-weight: 300;
+    color: var(--ivory); line-height: 1.75; margin-bottom: 28px;
+  }
+  .testimonial-author { display: flex; align-items: center; gap: 16px; }
+  .author-avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    object-fit: cover; border: 2px solid var(--glass-border);
+    filter: brightness(0.85);
+  }
+  .author-name {
+    font-size: 0.8rem; letter-spacing: 0.08em; color: var(--ivory);
+    font-weight: 400;
+  }
+  .author-origin { font-size: 0.68rem; color: var(--gold); letter-spacing: 0.1em; }
+  .reviews-controls {
+    display: flex; gap: 12px; margin-top: 52px; justify-content: center;
+  }
+  .rev-btn {
+    width: 52px; height: 52px; border: 1px solid var(--glass-border);
+    background: transparent; color: var(--ivory); cursor: none;
+    font-size: 1rem; display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s ease;
+  }
+  .rev-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ─── RESERVATION ─── */
+  #reservation { background: #0e0e0e; }
+  .reservation-wrap {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1.2fr; gap: 100px; align-items: start;
+  }
+  .reservation-info h2 { margin-bottom: 28px; }
+  .reservation-info p { color: var(--ivory-dim); line-height: 1.8; margin-bottom: 40px; }
+  .res-details { display: flex; flex-direction: column; gap: 20px; }
+  .res-detail { display: flex; align-items: flex-start; gap: 16px; }
+  .res-detail-icon { color: var(--gold); font-size: 1.1rem; margin-top: 2px; flex-shrink: 0; }
+  .res-detail-text { font-size: 0.85rem; color: var(--ivory-dim); line-height: 1.6; }
+  .res-detail-text strong { color: var(--ivory); display: block; margin-bottom: 2px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .form-group { display: flex; flex-direction: column; gap: 10px; }
+  .form-group.full { grid-column: span 2; }
+  label {
+    font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  input, select, textarea {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201,164,108,0.2);
+    padding: 14px 18px; color: var(--ivory);
+    font-family: 'Jost', sans-serif; font-size: 0.9rem; font-weight: 300;
+    outline: none; transition: border-color 0.3s ease, background 0.3s ease;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+    background: rgba(201,164,108,0.05);
+  }
+  select option { background: #1a1a1a; color: var(--ivory); }
+  .btn-reserve {
+    width: 100%; padding: 20px; background: transparent;
+    border: 1px solid var(--gold); color: var(--gold);
+    font-family: 'Jost', sans-serif; font-size: 0.75rem;
+    letter-spacing: 0.25em; text-transform: uppercase; cursor: none;
+    margin-top: 10px; position: relative; overflow: hidden;
+    transition: color 0.4s ease;
+  }
+  .btn-reserve::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--gold); transform: scaleY(0); transform-origin: bottom;
+    transition: transform 0.4s ease; z-index: 0;
+  }
+  .btn-reserve:hover::before { transform: scaleY(1); }
+  .btn-reserve:hover { color: var(--bg); }
+  .btn-reserve span { position: relative; z-index: 1; }
+  .btn-reserve-glow {
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 0 rgba(201,164,108,0); }
+    50% { box-shadow: 0 0 24px rgba(201,164,108,0.25); }
+  }
+
+  /* ─── LOCATION ─── */
+  #location { background: #080808; }
+  .location-wrap { max-width: 1300px; margin: 0 auto; }
+  .location-header { margin-bottom: 60px; }
+  .location-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 60px; align-items: center; }
+  .map-placeholder {
+    aspect-ratio: 16/10;
+    background: linear-gradient(135deg, #111 0%, #1a1608 100%);
+    border: 1px solid var(--glass-border);
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .map-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,164,108,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,164,108,0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .map-pin {
+    position: relative; z-index: 1; text-align: center;
+  }
+  .map-pin-dot {
+    width: 16px; height: 16px; background: var(--gold);
+    border-radius: 50%; margin: 0 auto 12px;
+    animation: pinPulse 2s ease-in-out infinite;
+  }
+  @keyframes pinPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(201,164,108,0.6); }
+    50% { box-shadow: 0 0 0 16px rgba(201,164,108,0); }
+  }
+  .map-pin-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; color: var(--gold);
+  }
+  .location-info { padding: 20px; }
+  .location-detail { margin-bottom: 36px; }
+  .location-detail h4 {
+    font-size: 0.65rem; letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 10px;
+  }
+  .location-detail p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 300; color: var(--ivory); line-height: 1.6;
+  }
+  .location-detail span { color: var(--ivory-dim); font-size: 0.9rem; font-family: 'Jost', sans-serif; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: #080808; border-top: 1px solid var(--glass-border);
+    padding: 70px 60px 40px;
+  }
+  .footer-top {
+    max-width: 1300px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px;
+    padding-bottom: 60px; border-bottom: 1px solid var(--glass-border);
+  }
+  .footer-brand .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem; font-weight: 400; color: var(--gold);
+    display: block; margin-bottom: 20px; text-decoration: none;
+  }
+  .footer-brand p { font-size: 0.85rem; color: var(--ivory-dim); line-height: 1.8; }
+  .footer-col h5 {
+    font-size: 0.65rem; letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 24px;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-col ul a {
+    font-size: 0.85rem; color: var(--ivory-dim); text-decoration: none;
+    transition: color 0.3s ease;
+  }
+  .footer-col ul a:hover { color: var(--ivory); }
+  .footer-bottom {
+    max-width: 1300px; margin: 30px auto 0;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.72rem; color: rgba(246,242,234,0.3);
+  }
+  .footer-social { display: flex; gap: 20px; }
+  .footer-social a {
+    color: rgba(246,242,234,0.3); text-decoration: none;
+    font-size: 0.72rem; letter-spacing: 0.1em;
+    transition: color 0.3s ease;
+  }
+  .footer-social a:hover { color: var(--gold); }
+
+  /* ─── CHAT WIDGET ─── */
+  .chat-trigger {
+    position: fixed; bottom: 36px; right: 36px; z-index: 5000;
+    width: 60px; height: 60px;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    border-radius: 50%; border: none; cursor: none;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 32px rgba(201,164,108,0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .chat-trigger:hover {
+    transform: scale(1.1);
+    box-shadow: 0 12px 48px rgba(201,164,108,0.45);
+  }
+  .chat-trigger svg { width: 24px; height: 24px; color: var(--bg); }
+  .chat-trigger .chat-close { display: none; }
+  .chat-trigger.open .chat-icon { display: none; }
+  .chat-trigger.open .chat-close { display: block; }
+  .chat-trigger::before {
+    content: ''; position: absolute;
+    width: 100%; height: 100%; border-radius: 50%;
+    background: inherit; animation: chatPulse 2s ease-in-out infinite;
+    z-index: -1;
+  }
+  @keyframes chatPulse {
+    0%, 100% { transform: scale(1); opacity: 0.7; }
+    70% { transform: scale(1.5); opacity: 0; }
+  }
+
+  .chat-window {
+    position: fixed; bottom: 112px; right: 36px; z-index: 4999;
+    width: 380px; height: 540px;
+    background: rgba(14,14,14,0.95);
+    backdrop-filter: blur(30px);
+    border: 1px solid var(--glass-border);
+    border-radius: 2px;
+    display: flex; flex-direction: column;
+    transform: scale(0.9) translateY(20px);
+    transform-origin: bottom right;
+    opacity: 0; pointer-events: none;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,164,108,0.08);
+  }
+  .chat-window.open {
+    opacity: 1; pointer-events: all;
+    transform: scale(1) translateY(0);
+  }
+  .chat-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--glass-border);
+    background: linear-gradient(135deg, rgba(201,164,108,0.1), rgba(224,122,63,0.06));
+    display: flex; align-items: center; gap: 14px;
+  }
+  .chat-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+  }
+  .chat-header-info h4 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; font-weight: 400; color: var(--ivory);
+  }
+  .chat-status {
+    font-size: 0.65rem; color: var(--gold);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .status-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #4ade80;
+    animation: statusBlink 2s ease-in-out infinite;
+  }
+  @keyframes statusBlink {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.4; }
+  }
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 20px 24px;
+    display: flex; flex-direction: column; gap: 16px;
+    scrollbar-width: thin; scrollbar-color: var(--glass-border) transparent;
+  }
+  .msg { display: flex; flex-direction: column; max-width: 85%; }
+  .msg.bot { align-self: flex-start; }
+  .msg.user { align-self: flex-end; align-items: flex-end; }
+  .msg-bubble {
+    padding: 12px 16px; font-size: 0.83rem; line-height: 1.65;
+  }
+  .msg.bot .msg-bubble {
+    background: rgba(201,164,108,0.1);
+    border: 1px solid rgba(201,164,108,0.15);
+    color: var(--ivory); border-radius: 0 8px 8px 8px;
+  }
+  .msg.user .msg-bubble {
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    color: var(--bg); font-weight: 400; border-radius: 8px 0 8px 8px;
+  }
+  .msg-time { font-size: 0.6rem; color: rgba(246,242,234,0.3); margin-top: 5px; }
+  .chat-quick-replies {
+    display: flex; flex-wrap: wrap; gap: 8px; padding: 0 24px 14px;
+  }
+  .quick-reply {
+    padding: 6px 14px; background: transparent;
+    border: 1px solid rgba(201,164,108,0.25);
+    color: var(--gold); font-family: 'Jost', sans-serif;
+    font-size: 0.7rem; cursor: none;
+    transition: all 0.2s ease;
+  }
+  .quick-reply:hover { background: rgba(201,164,108,0.1); border-color: var(--gold); }
+  .chat-input-row {
+    padding: 16px 24px;
+    border-top: 1px solid var(--glass-border);
+    display: flex; gap: 10px;
+  }
+  .chat-input {
+    flex: 1; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(201,164,108,0.2);
+    padding: 12px 16px; color: var(--ivory);
+    font-family: 'Jost', sans-serif; font-size: 0.85rem;
+    outline: none; transition: border-color 0.3s ease;
+  }
+  .chat-input:focus { border-color: var(--gold); }
+  .chat-send {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    border: none; cursor: none;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.2s ease;
+  }
+  .chat-send:hover { opacity: 0.85; }
+  .chat-send svg { width: 16px; height: 16px; color: var(--bg); }
+  .typing-indicator {
+    display: flex; gap: 4px; align-items: center; padding: 12px 16px;
+    background: rgba(201,164,108,0.1);
+    border: 1px solid rgba(201,164,108,0.15);
+    width: fit-content; border-radius: 0 8px 8px 8px;
+  }
+  .typing-dot {
+    width: 6px; height: 6px; background: var(--gold);
+    border-radius: 50%; animation: typingBounce 1.2s ease-in-out infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+
+  /* ─── DECORATIVE ─── */
+  .ornament {
+    display: block; text-align: center;
+    color: var(--gold); font-size: 1.2rem; letter-spacing: 0.5em;
+    margin: 20px 0;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 1100px) {
+    nav { padding: 20px 40px; }
+    section { padding: 100px 40px; }
+    .dishes-grid { grid-template-columns: repeat(2, 1fr); }
+    #about { grid-template-columns: 1fr; gap: 60px; }
+    .about-img-accent { width: 45%; right: 0; }
+    .reservation-wrap { grid-template-columns: 1fr; gap: 60px; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 768px) {
+    nav { padding: 18px 24px; }
+    nav.scrolled { padding: 14px 24px; }
+    .nav-links { display: none; }
+    section { padding: 80px 24px; }
+    .hero-actions { flex-direction: column; align-items: center; }
+    .dishes-grid { grid-template-columns: 1fr; }
+    .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+    .gallery-item:nth-child(1) { grid-column: span 2; }
+    .gallery-item:nth-child(4) { grid-column: span 2; }
+    .testimonial-card { flex: 0 0 calc(85vw); }
+    .location-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: span 1; }
+    .footer-top { grid-template-columns: 1fr; gap: 40px; }
+    .chat-window { width: calc(100vw - 48px); right: 24px; }
+    .chat-trigger { right: 24px; bottom: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- Navigation -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Celestia Flame</a>
+  <ul class="nav-links">
+    <li><a href="#about">Story</a></li>
+    <li><a href="#dishes">Menu</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#reviews">Guests</a></li>
+    <li><a href="#location">Find Us</a></li>
+  </ul>
+  <a href="#reservation" class="nav-reserve">Reserve</a>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Monaco · Est. 2018 · Michelin Recognized</p>
+    <h1 class="hero-title">Celestia<br><em>Flame</em></h1>
+    <p class="hero-tagline">Where Fire Meets Mediterranean Flavor</p>
+    <div class="hero-actions">
+      <a href="#dishes" class="btn-primary">View Menu</a>
+      <a href="#reservation" class="btn-outline">Reserve Table</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Explore</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about">
+  <div class="about-visual reveal">
+    <img class="about-img-main" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=700&auto=format&fit=crop" alt="Restaurant Interior" loading="lazy">
+    <img class="about-img-accent" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&auto=format&fit=crop" alt="Signature Dish" loading="lazy">
+    <div class="about-stat-badge">
+      <span class="num">17</span>
+      <span class="lbl">Years of<br>Mastery</span>
+    </div>
+  </div>
+  <div class="about-text">
+    <p class="section-label reveal reveal-delay-1">Our Story</p>
+    <h2 class="section-title reveal reveal-delay-2">Born from <em>Passion,</em><br>Crafted by Fire</h2>
+    <div class="about-divider reveal reveal-delay-2"></div>
+    <p class="reveal reveal-delay-3">Nestled in the iconic Monaco Harbor District, Celestia Flame was born from a singular obsession: to capture the soul of the Mediterranean through the transformative power of open flame cooking. Chef Elara Montclair spent a decade traversing the sun-drenched coasts of Greece, Italy, Lebanon, and the Amalfi Coast, gathering not just recipes but stories, rituals, and the ancient wisdom of fire.</p>
+    <p class="reveal reveal-delay-3">Every element of Celestia Flame is a deliberate act of artistry. Our wood-fired ovens burn at exact temperatures, our herbs arrive each morning from coastal producers, and our wine cellar holds over 400 labels from twelve Mediterranean nations. This is not simply dining. This is a ceremony.</p>
+    <div class="about-facts reveal reveal-delay-4">
+      <div class="fact-item">
+        <div class="fact-num">400+</div>
+        <div class="fact-label">Wine Labels</div>
+      </div>
+      <div class="fact-item">
+        <div class="fact-num">3</div>
+        <div class="fact-label">Michelin Stars</div>
+      </div>
+      <div class="fact-item">
+        <div class="fact-num">12</div>
+        <div class="fact-label">Nations Represented</div>
+      </div>
+      <div class="fact-item">
+        <div class="fact-num">40</div>
+        <div class="fact-label">Covers Nightly</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Dishes -->
+<section id="dishes">
+  <div class="dishes-header">
+    <p class="section-label reveal">Signature Menu</p>
+    <h2 class="section-title reveal reveal-delay-1">Creations of<br><em>the Flame</em></h2>
+  </div>
+  <div class="dishes-grid">
+    <div class="dish-card reveal">
+      <img src="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=600&auto=format&fit=crop" alt="Grilled Sea Bass" loading="lazy">
+      <div class="dish-overlay"></div>
+      <div class="dish-glow"></div>
+      <div class="dish-info">
+        <div class="dish-category">From the Sea</div>
+        <div class="dish-name">Grilled Sea Bass</div>
+        <div class="dish-desc">Wood-fire grilled, Aegean olive oil, roasted fennel, lemon caviar, micro herbs</div>
+        <div class="dish-price">€ 68</div>
+      </div>
+    </div>
+    <div class="dish-card reveal reveal-delay-1">
+      <img src="https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=600&auto=format&fit=crop" alt="Truffle Risotto" loading="lazy">
+      <div class="dish-overlay"></div>
+      <div class="dish-glow"></div>
+      <div class="dish-info">
+        <div class="dish-category">Earth & Grain</div>
+        <div class="dish-name">Truffle Risotto</div>
+        <div class="dish-desc">Black Périgord truffle, Carnaroli rice, aged Parmigiano 36 months, truffle jus</div>
+        <div class="dish-price">€ 72</div>
+      </div>
+    </div>
+    <div class="dish-card reveal reveal-delay-2">
+      <img src="https://images.unsplash.com/photo-1551183053-bf91798d765f?w=600&auto=format&fit=crop" alt="Lobster Linguine" loading="lazy">
+      <div class="dish-overlay"></div>
+      <div class="dish-glow"></div>
+      <div class="dish-info">
+        <div class="dish-category">Pasta & Sea</div>
+        <div class="dish-name">Lobster Linguine</div>
+        <div class="dish-desc">Atlantic Blue Lobster, hand-cut linguine, saffron bisque, bottarga, sea samphire</div>
+        <div class="dish-price">€ 95</div>
+      </div>
+    </div>
+    <div class="dish-card reveal">
+      <img src="https://images.unsplash.com/photo-1546833998-877b37c2e5c6?w=600&auto=format&fit=crop" alt="Wagyu Steak" loading="lazy">
+      <div class="dish-overlay"></div>
+      <div class="dish-glow"></div>
+      <div class="dish-info">
+        <div class="dish-category">From the Fire</div>
+        <div class="dish-name">Wagyu Steak</div>
+        <div class="dish-desc">Japanese A5 Wagyu, vine-charred tomato, aged red wine reduction, bone marrow butter</div>
+        <div class="dish-price">€ 185</div>
+      </div>
+    </div>
+    <div class="dish-card reveal reveal-delay-1">
+      <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop" alt="Mediterranean Mezze" loading="lazy">
+      <div class="dish-overlay"></div>
+      <div class="dish-glow"></div>
+      <div class="dish-info">
+        <div class="dish-category">Shared Traditions</div>
+        <div class="dish-name">Mediterranean Mezze</div>
+        <div class="dish-desc">Smoked hummus, baba ganoush, labneh, warm flatbread, pomegranate, za'atar</div>
+        <div class="dish-price">€ 44</div>
+      </div>
+    </div>
+    <div class="dish-card reveal reveal-delay-2">
+      <img src="https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=600&auto=format&fit=crop" alt="Classic Tiramisu" loading="lazy">
+      <div class="dish-overlay"></div>
+      <div class="dish-glow"></div>
+      <div class="dish-info">
+        <div class="dish-category">Sweet Finale</div>
+        <div class="dish-name">Classic Tiramisu</div>
+        <div class="dish-desc">Savoiardo biscuits, Illy espresso, Marsala zabaione, Valrhona cocoa, gold leaf</div>
+        <div class="dish-price">€ 28</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery -->
+<section id="gallery">
+  <div class="gallery-header">
+    <p class="section-label reveal">The Atmosphere</p>
+    <h2 class="section-title reveal reveal-delay-1">Inside<br><em>Celestia</em></h2>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item reveal">
+      <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=900&auto=format&fit=crop" alt="Restaurant ambiance" loading="lazy">
+      <div class="gallery-caption"><span>The Grand Hall</span></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-1">
+      <img src="https://images.unsplash.com/photo-1447078806655-40579c2520d6?w=500&auto=format&fit=crop" alt="Wine" loading="lazy">
+      <div class="gallery-caption"><span>Cellar Selection</span></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-2">
+      <img src="https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?w=500&auto=format&fit=crop" alt="Chef" loading="lazy">
+      <div class="gallery-caption"><span>The Kitchen</span></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-1">
+      <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900&auto=format&fit=crop" alt="Dining" loading="lazy">
+      <div class="gallery-caption"><span>Private Dining</span></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-2">
+      <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&auto=format&fit=crop" alt="Terrace" loading="lazy">
+      <div class="gallery-caption"><span>Harbor Terrace</span></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-3">
+      <img src="https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=500&auto=format&fit=crop" alt="Cocktails" loading="lazy">
+      <div class="gallery-caption"><span>The Bar</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Reviews -->
+<section id="reviews">
+  <div class="reviews-inner">
+    <div class="reviews-header">
+      <p class="section-label reveal">Guest Voices</p>
+      <h2 class="section-title reveal reveal-delay-1">Moments<br><em>Remembered</em></h2>
+    </div>
+    <div style="overflow: hidden;">
+      <div class="testimonial-track" id="testimonialTrack">
+        <div class="testimonial-card reveal">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"A transformative evening. Every dish was a meditation on what Mediterranean fire can achieve. The sea bass alone justified flying to Monaco."</p>
+          <div class="testimonial-author">
+            <img class="author-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" alt="Sophie L." loading="lazy">
+            <div>
+              <div class="author-name">Sophie Laurent</div>
+              <div class="author-origin">Paris, France</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card reveal reveal-delay-1">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"We celebrated our anniversary here and left speechless. The chef's attention to every flame, every herb — it's a living work of art on a plate."</p>
+          <div class="testimonial-author">
+            <img class="author-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="James M." loading="lazy">
+            <div>
+              <div class="author-name">James Mercer</div>
+              <div class="author-origin">London, UK</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card reveal reveal-delay-2">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"The harbor terrace at sunset, the Wagyu, the 2012 Barolo — perfection aligned in ways I could not have predicted. Celestia Flame is extraordinary."</p>
+          <div class="testimonial-author">
+            <img class="author-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Yuki T." loading="lazy">
+            <div>
+              <div class="author-name">Yuki Tanaka</div>
+              <div class="author-origin">Tokyo, Japan</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"As a culinary professional myself, I rarely give perfect ratings. Celestia Flame earned it. The lobster linguine was the finest pasta I have ever tasted."</p>
+          <div class="testimonial-author">
+            <img class="author-avatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&auto=format&fit=crop&q=80" alt="Marco R." loading="lazy">
+            <div>
+              <div class="author-name">Marco Rossi</div>
+              <div class="author-origin">Milan, Italy</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"Monaco has many fine restaurants, but Celestia Flame exists on a different plane. The mezze platter transported me to a Lebanese summer I had almost forgotten."</p>
+          <div class="testimonial-author">
+            <img class="author-avatar" src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&auto=format&fit=crop&q=80" alt="Leila K." loading="lazy">
+            <div>
+              <div class="author-name">Leila Khalil</div>
+              <div class="author-origin">Dubai, UAE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reviews-controls">
+      <button class="rev-btn" id="prevBtn">←</button>
+      <button class="rev-btn" id="nextBtn">→</button>
+    </div>
+  </div>
+</section>
+
+<!-- Reservation -->
+<section id="reservation">
+  <div class="reservation-wrap">
+    <div class="reservation-info">
+      <p class="section-label reveal">Book Your Table</p>
+      <h2 class="section-title reveal reveal-delay-1">Reserve Your<br><em>Evening</em></h2>
+      <p class="reveal reveal-delay-2">We offer an intimate dining experience limited to 40 covers each evening. Early reservation is recommended, especially for harbor terrace seating.</p>
+      <div class="res-details">
+        <div class="res-detail reveal reveal-delay-2">
+          <div class="res-detail-icon">◈</div>
+          <div class="res-detail-text">
+            <strong>Opening Hours</strong>
+            Tuesday – Sunday: 6:00 PM – 11:30 PM<br>Monday: Closed
+          </div>
+        </div>
+        <div class="res-detail reveal reveal-delay-3">
+          <div class="res-detail-icon">◈</div>
+          <div class="res-detail-text">
+            <strong>Dress Code</strong>
+            Smart elegant attire required. Jacket recommended for gentlemen.
+          </div>
+        </div>
+        <div class="res-detail reveal reveal-delay-4">
+          <div class="res-detail-icon">◈</div>
+          <div class="res-detail-text">
+            <strong>Cancellation</strong>
+            Reservations may be modified up to 24 hours in advance.
+          </div>
+        </div>
+      </div>
+    </div>
+    <form onsubmit="handleReservation(event)" class="reveal reveal-delay-2">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="fname">First Name</label>
+          <input type="text" id="fname" placeholder="Élara" required>
+        </div>
+        <div class="form-group">
+          <label for="lname">Last Name</label>
+          <input type="text" id="lname" placeholder="Montclair" required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="your@email.com" required>
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" placeholder="+377 ···">
+        </div>
+        <div class="form-group">
+          <label for="guests">Number of Guests</label>
+          <select id="guests" required>
+            <option value="" disabled selected>Select guests</option>
+            <option>1 Guest</option>
+            <option>2 Guests</option>
+            <option>3 Guests</option>
+            <option>4 Guests</option>
+            <option>5–6 Guests</option>
+            <option>7–8 Guests</option>
+            <option>Private Event (9+)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="occasion">Occasion</label>
+          <select id="occasion">
+            <option value="">No special occasion</option>
+            <option>Anniversary</option>
+            <option>Birthday</option>
+            <option>Business Dinner</option>
+            <option>Proposal</option>
+            <option>Celebration</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="date">Date</label>
+          <input type="date" id="date" required>
+        </div>
+        <div class="form-group">
+          <label for="time">Preferred Seating</label>
+          <select id="time" required>
+            <option value="" disabled selected>Select time</option>
+            <option>6:00 PM</option>
+            <option>6:30 PM</option>
+            <option>7:00 PM</option>
+            <option>7:30 PM</option>
+            <option>8:00 PM</option>
+            <option>8:30 PM</option>
+            <option>9:00 PM</option>
+            <option>9:30 PM</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label for="requests">Special Requests</label>
+          <textarea id="requests" rows="3" placeholder="Dietary requirements, allergies, seating preferences…" style="resize: vertical;"></textarea>
+        </div>
+        <div class="form-group full">
+          <button type="submit" class="btn-reserve btn-reserve-glow">
+            <span>Confirm Reservation</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Location -->
+<section id="location">
+  <div class="location-wrap">
+    <div class="location-header">
+      <p class="section-label reveal">Find Us</p>
+      <h2 class="section-title reveal reveal-delay-1">Monaco<br><em>Harbor District</em></h2>
+    </div>
+    <div class="location-grid">
+      <div class="map-placeholder reveal">
+        <div class="map-grid"></div>
+        <div class="map-pin">
+          <div class="map-pin-dot"></div>
+          <div class="map-pin-label">Celestia Flame</div>
+        </div>
+      </div>
+      <div class="location-info reveal reveal-delay-2">
+        <div class="location-detail">
+          <h4>Address</h4>
+          <p>7 Quai Antoine 1er<br>Monaco Harbor District<br>MC 98000, Monaco</p>
+        </div>
+        <div class="location-detail">
+          <h4>Reservations</h4>
+          <p>+377 93 50 67 00</p>
+          <span><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="ddafb8aeb8afabbca9b4b2b3ae9dbeb8b1b8aea9b4bcbbb1bcb0b8f3b0be">[email&#160;protected]</a></span>
+        </div>
+        <div class="location-detail">
+          <h4>Hours</h4>
+          <p>Tuesday – Sunday</p>
+          <span>6:00 PM – 11:30 PM · Monday Closed</span>
+        </div>
+        <div class="location-detail">
+          <h4>Valet</h4>
+          <p>Complimentary Valet</p>
+          <span>Available from 5:30 PM</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="logo">Celestia Flame</a>
+      <p>An intimate celebration of Mediterranean fire and flavor in the heart of Monaco. Three Michelin stars. One unforgettable evening.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Navigate</h5>
+      <ul>
+        <li><a href="#about">Our Story</a></li>
+        <li><a href="#dishes">Menu</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#reviews">Guest Voices</a></li>
+        <li><a href="#reservation">Reserve</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Experience</h5>
+      <ul>
+        <li><a href="#">Wine Program</a></li>
+        <li><a href="#">Private Events</a></li>
+        <li><a href="#">Chef's Table</a></li>
+        <li><a href="#">Tasting Menu</a></li>
+        <li><a href="#">Gift Cards</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Contact</h5>
+      <ul>
+        <li><a href="#">+377 93 50 67 00</a></li>
+        <li><a href="#"><span class="__cf_email__" data-cfemail="acdec9dfc9dedacdd8c5c3c2dfeccfc9c0c9dfd8c5cdcac0cdc1c982c1cf">[email&#160;protected]</span></a></li>
+        <li><a href="#">7 Quai Antoine 1er</a></li>
+        <li><a href="#">Monaco, MC 98000</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Celestia Flame. All rights reserved.</span>
+    <div class="footer-social">
+      <a href="#">Instagram</a>
+      <a href="#">Facebook</a>
+      <a href="#">TripAdvisor</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Chat Widget -->
+<button class="chat-trigger" id="chatTrigger">
+  <svg class="chat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+  </svg>
+  <svg class="chat-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <line x1="18" y1="6" x2="6" y2="18"></line>
+    <line x1="6" y1="6" x2="18" y2="18"></line>
+  </svg>
+</button>
+
+<div class="chat-window" id="chatWindow">
+  <div class="chat-header">
+    <div class="chat-avatar">✦</div>
+    <div class="chat-header-info">
+      <h4>Celestia Assistant</h4>
+      <div class="chat-status"><div class="status-dot"></div> Always available</div>
+    </div>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg bot">
+      <div class="msg-bubble">Welcome to <strong>Celestia Flame</strong>. I'm your personal dining assistant. How may I help you plan your perfect evening with us? ✦</div>
+      <div class="msg-time">Now</div>
+    </div>
+  </div>
+  <div class="chat-quick-replies" id="quickReplies">
+    <button class="quick-reply" onclick="sendQuick('Opening hours?')">Hours</button>
+    <button class="quick-reply" onclick="sendQuick('How do I make a reservation?')">Reserve</button>
+    <button class="quick-reply" onclick="sendQuick('What is on the menu?')">Menu</button>
+    <button class="quick-reply" onclick="sendQuick('What is the dress code?')">Dress Code</button>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chatInput" type="text" placeholder="Ask anything…" onkeydown="if(event.key==='Enter') sendMessage()">
+    <button class="chat-send" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ─── Cursor ───
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function animateCursor() {
+  rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15;
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animateCursor);
+})();
+
+// ─── Three.js Hero ───
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const scene = new THREE.Scene();
+  const W = window.innerWidth, H = window.innerHeight;
+  const camera = new THREE.PerspectiveCamera(60, W/H, 0.1, 100);
+  camera.position.set(0, 0, 5);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(W, H);
+
+  // Lights
+  const ambient = new THREE.AmbientLight(0xf6f2ea, 0.3);
+  scene.add(ambient);
+  const goldLight = new THREE.PointLight(0xc9a46c, 4, 15);
+  goldLight.position.set(3, 3, 3);
+  scene.add(goldLight);
+  const orangeLight = new THREE.PointLight(0xe07a3f, 3, 12);
+  orangeLight.position.set(-3, -2, 2);
+  scene.add(orangeLight);
+  const rimLight = new THREE.DirectionalLight(0xf6f2ea, 0.8);
+  rimLight.position.set(0, 5, -5);
+  scene.add(rimLight);
+
+  // Central torus knot (abstract flame-inspired)
+  const knotGeo = new THREE.TorusKnotGeometry(1.2, 0.35, 200, 32, 2, 3);
+  const knotMat = new THREE.MeshStandardMaterial({
+    color: 0xc9a46c, metalness: 0.85, roughness: 0.15,
+    envMapIntensity: 1.2,
+  });
+  const knot = new THREE.Mesh(knotGeo, knotMat);
+  scene.add(knot);
+
+  // Orbiting spheres
+  const orbitGroup = new THREE.Group();
+  scene.add(orbitGroup);
+  const orbitData = [
+    { r: 0.18, d: 2.6, speed: 0.8, phase: 0, color: 0xe07a3f },
+    { r: 0.12, d: 3.4, speed: -0.5, phase: 2, color: 0xc9a46c },
+    { r: 0.10, d: 2.0, speed: 1.2, phase: 4, color: 0xf6f2ea },
+    { r: 0.08, d: 4.0, speed: -0.3, phase: 1, color: 0xe07a3f },
+  ];
+  const orbitSpheres = orbitData.map(d => {
+    const geo = new THREE.SphereGeometry(d.r, 16, 16);
+    const mat = new THREE.MeshStandardMaterial({ color: d.color, metalness: 0.9, roughness: 0.1, emissive: d.color, emissiveIntensity: 0.3 });
+    const mesh = new THREE.Mesh(geo, mat);
+    orbitGroup.add(mesh);
+    return { mesh, ...d };
+  });
+
+  // Particle field
+  const pCount = 180;
+  const pPositions = new Float32Array(pCount * 3);
+  for (let i = 0; i < pCount * 3; i++) pPositions[i] = (Math.random() - 0.5) * 14;
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+  const pMat = new THREE.PointsMaterial({ color: 0xc9a46c, size: 0.04, transparent: true, opacity: 0.5 });
+  scene.add(new THREE.Points(pGeo, pMat));
+
+  let mouseX = 0, mouseY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = -(e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  let t = 0;
+  function animate() {
+    t += 0.008;
+    knot.rotation.x = t * 0.4 + mouseY * 0.2;
+    knot.rotation.y = t * 0.6 + mouseX * 0.3;
+    knot.rotation.z = t * 0.2;
+
+    orbitSpheres.forEach(o => {
+      const angle = t * o.speed + o.phase;
+      o.mesh.position.set(
+        Math.cos(angle) * o.d,
+        Math.sin(angle * 0.7) * o.d * 0.5,
+        Math.sin(angle) * o.d * 0.6
+      );
+    });
+
+    orbitGroup.rotation.y = mouseX * 0.15;
+    orbitGroup.rotation.x = mouseY * 0.1;
+
+    goldLight.position.x = Math.sin(t * 0.7) * 4;
+    goldLight.position.y = Math.cos(t * 0.5) * 3;
+    orangeLight.position.x = Math.cos(t * 0.4) * -3;
+    orangeLight.position.z = Math.sin(t * 0.6) * 3;
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    const W = window.innerWidth, H = window.innerHeight;
+    camera.aspect = W/H; camera.updateProjectionMatrix();
+    renderer.setSize(W, H);
+  });
+})();
+
+// ─── Nav scroll ───
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ─── Scroll reveal ───
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+reveals.forEach(el => observer.observe(el));
+
+// ─── Testimonial carousel ───
+let revIdx = 0;
+const track = document.getElementById('testimonialTrack');
+const cards = track.querySelectorAll('.testimonial-card');
+let visibleCount = window.innerWidth > 1100 ? 3 : window.innerWidth > 768 ? 2 : 1;
+const maxIdx = cards.length - visibleCount;
+
+function updateCarousel() {
+  const w = cards[0].offsetWidth + 30;
+  track.style.transform = `translateX(-${revIdx * w}px)`;
+}
+document.getElementById('nextBtn').onclick = () => { revIdx = Math.min(revIdx + 1, maxIdx); updateCarousel(); };
+document.getElementById('prevBtn').onclick = () => { revIdx = Math.max(revIdx - 1, 0); updateCarousel(); };
+window.addEventListener('resize', () => {
+  visibleCount = window.innerWidth > 1100 ? 3 : window.innerWidth > 768 ? 2 : 1;
+  revIdx = 0; updateCarousel();
+});
+
+// ─── Reservation ───
+function handleReservation(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('.btn-reserve span');
+  btn.textContent = '✦ Reservation Confirmed';
+  setTimeout(() => btn.textContent = 'Confirm Reservation', 4000);
+}
+
+// ─── Chat ───
+const chatTrigger = document.getElementById('chatTrigger');
+const chatWindow = document.getElementById('chatWindow');
+const chatInput = document.getElementById('chatInput');
+const chatMessages = document.getElementById('chatMessages');
+
+chatTrigger.onclick = () => {
+  chatTrigger.classList.toggle('open');
+  chatWindow.classList.toggle('open');
+};
+
+const botResponses = {
+  hours: ['opening hours', 'hours', 'open', 'close', 'when'],
+  menu: ['menu', 'food', 'dish', 'eat', 'cuisine', 'ingredient', 'lobster', 'steak', 'truffle', 'risotto', 'sea bass'],
+  reservation: ['reservation', 'reserve', 'book', 'table', 'booking', 'seat'],
+  location: ['location', 'address', 'where', 'find', 'map', 'monaco', 'directions', 'parking', 'valet'],
+  dress: ['dress', 'attire', 'wear', 'code', 'outfit', 'jacket', 'formal'],
+  price: ['price', 'cost', 'expensive', 'how much', 'charge', 'bill'],
+  wine: ['wine', 'cellar', 'champagne', 'drink', 'sommelier'],
+  vegetarian: ['vegetarian', 'vegan', 'dietary', 'allergy', 'gluten'],
+  parking: ['parking', 'valet', 'car', 'drive'],
+  michelin: ['michelin', 'star', 'award', 'rating', 'recognition'],
+};
+
+const replies = {
+  hours: "Celestia Flame welcomes guests from <strong>6:00 PM to 11:30 PM</strong>, Tuesday through Sunday. We are closed on Mondays. Last seating is at 9:30 PM. ✦",
+  menu: "Our menu celebrates Mediterranean fire cooking across the seasons. Signature dishes include Grilled Sea Bass (€68), Truffle Risotto (€72), Lobster Linguine (€95), A5 Wagyu (€185), and our celebrated Classic Tiramisu (€28). We also offer a 7-course Chef's Tasting Menu at €220 per guest. ✦",
+  reservation: "Reservations can be made via our website, by calling <strong>+377 93 50 67 00</strong>, or by email at reservations@celestiaflame.mc. We recommend booking at least 2 weeks in advance. Same-week availability is limited. ✦",
+  location: "We are located at <strong>7 Quai Antoine 1er, Monaco Harbor District, MC 98000</strong>. Complimentary valet parking is available from 5:30 PM. We are a 5-minute walk from Place du Casino. ✦",
+  dress: "We request <strong>smart elegant attire</strong>. A jacket is recommended for gentlemen. Casual beachwear, sportswear, and trainers are not permitted. When in doubt, err toward refined elegance. ✦",
+  price: "Our à la carte dishes range from €28 to €185. The Chef's Tasting Menu is €220 per person. A curated wine pairing can be added for €110 per person. ✦",
+  wine: "Our wine cellar holds over <strong>400 labels</strong> representing 12 Mediterranean nations. Our sommelier, Jean-Luc Moreau, is delighted to guide your selection. We also offer a curated pairing menu for €110 per guest. ✦",
+  vegetarian: "We offer thoughtfully curated <strong>vegetarian and vegan</strong> options on request. Please inform us of any dietary requirements or allergies when booking — we will craft an experience tailored to you. ✦",
+  parking: "Complimentary <strong>valet parking</strong> is available from 5:30 PM at the Harbor entrance. Simply inform your concierge upon arrival. ✦",
+  michelin: "Celestia Flame is honored to hold <strong>Three Michelin Stars</strong> and has been recognized by the World's 50 Best Restaurants list. Our accolades reflect our commitment to excellence in every detail. ✦",
+  default: "Thank you for your question. For the most personalized assistance, please call us at <strong>+377 93 50 67 00</strong> or email reservations@celestiaflame.mc. We would be delighted to assist you directly. ✦"
+};
+
+function getResponse(text) {
+  const lower = text.toLowerCase();
+  for (const [key, keywords] of Object.entries(botResponses)) {
+    if (keywords.some(kw => lower.includes(kw))) return replies[key];
+  }
+  return replies.default;
+}
+
+function getTime() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function addMsg(text, type) {
+  const div = document.createElement('div');
+  div.className = `msg ${type}`;
+  div.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${getTime()}</div>`;
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'msg bot'; div.id = 'typingIndicator';
+  div.innerHTML = `<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typingIndicator');
+  if (t) t.remove();
+}
+
+function sendMessage() {
+  const val = chatInput.value.trim();
+  if (!val) return;
+  addMsg(val, 'user');
+  chatInput.value = '';
+  document.getElementById('quickReplies').style.display = 'none';
+  showTyping();
+  setTimeout(() => { removeTyping(); addMsg(getResponse(val), 'bot'); }, 900 + Math.random() * 600);
+}
+
+function sendQuick(text) {
+  chatInput
